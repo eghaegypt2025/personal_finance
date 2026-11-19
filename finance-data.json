@@ -1,7 +1,21 @@
 {
-  "updatedAt": "2026-11-19T18:36:52.127Z",
-  "transactionsCount": 4,
+  "updatedAt": "2026-11-19T18:43:04.381Z",
+  "transactionsCount": 5,
   "transactions": [
+    {
+      "id": "tx-1795113783674",
+      "type": "withdraw",
+      "subDirection": null,
+      "amount": 20200,
+      "currency": "USD",
+      "title": "تحويل شراء سياره",
+      "party": "ساويست اس 05",
+      "account": "الحساب البنكي",
+      "date": "2026-11-19",
+      "dueDate": null,
+      "settled": true,
+      "notes": ""
+    },
     {
       "id": "tx-1795113365491",
       "type": "withdraw",
