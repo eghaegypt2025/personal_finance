@@ -1,7 +1,21 @@
 {
-  "updatedAt": "2026-11-29T19:35:57.636Z",
-  "transactionsCount": 9,
+  "updatedAt": "2026-11-29T19:37:15.477Z",
+  "transactionsCount": 10,
   "transactions": [
+    {
+      "id": "tx-1795981034841",
+      "type": "debt",
+      "subDirection": "on_me",
+      "amount": 1000,
+      "currency": "USD",
+      "title": "تحويل مالي",
+      "party": "خالتي",
+      "account": "كاش (نقدي)",
+      "date": "2026-11-25",
+      "dueDate": null,
+      "settled": true,
+      "notes": "تم تحويل 1000 دولار الى جنيه مصري و تسليم باليد لخالتي"
+    },
     {
       "id": "tx-1795980766342",
       "type": "withdraw",
