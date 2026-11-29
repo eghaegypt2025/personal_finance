@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T19:35:18.740Z",
+  "updatedAt": "2026-11-29T19:35:35.985Z",
   "transactionsCount": 9,
   "transactions": [
     {
@@ -74,8 +74,8 @@
     },
     {
       "id": "tx-1794343834134",
-      "type": "withdraw",
-      "subDirection": null,
+      "type": "debt",
+      "subDirection": "on_me",
       "amount": 2000,
       "currency": "USD",
       "title": "تحويل من بنك فلسطين",
