@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T19:37:15.477Z",
+  "updatedAt": "2026-11-29T19:37:54.189Z",
   "transactionsCount": 10,
   "transactions": [
     {
@@ -117,7 +117,7 @@
     {
       "id": "tx-1794343312820",
       "type": "debt",
-      "subDirection": "to_me",
+      "subDirection": "on_me",
       "amount": 2000,
       "currency": "USD",
       "title": "تحويل",
