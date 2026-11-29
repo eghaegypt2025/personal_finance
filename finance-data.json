@@ -1,7 +1,21 @@
 {
-  "updatedAt": "2026-11-29T19:18:01.637Z",
-  "transactionsCount": 8,
+  "updatedAt": "2026-11-29T19:32:46.983Z",
+  "transactionsCount": 9,
   "transactions": [
+    {
+      "id": "tx-1795980766342",
+      "type": "withdraw",
+      "subDirection": null,
+      "amount": 1000,
+      "currency": "USD",
+      "title": "تحويل دولار الى جنيه",
+      "party": "انا",
+      "account": "الحساب البنكي",
+      "date": "2026-11-25",
+      "dueDate": null,
+      "settled": true,
+      "notes": "تحويل من بنك فلسطين الى بنك ابو ظبي من دولار لجنيه"
+    },
     {
       "id": "tx-1795979832038",
       "type": "trust",
