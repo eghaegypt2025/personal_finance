@@ -40,7 +40,6 @@
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }
-        /* Hide scrollbars for clean mobile feel */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -48,7 +47,6 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-        /* Mobile touch bottom sheet animation */
         @keyframes slideUp {
             from { transform: translateY(100%); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
@@ -60,7 +58,6 @@
             .no-print { display: none !important; }
             body { background: #fff !important; color: #000 !important; }
         }
-        /* Interactive Card Hover & Glow effects */
         .stat-card {
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             user-select: none;
@@ -78,6 +75,22 @@
     </style>
 </head>
 <body class="bg-slate-100/70 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col pb-20 md:pb-6 transition-colors duration-200">
+
+    <!-- Viewer Mode Top Banner (Only visible when opened in Read-Only Observer Mode) -->
+    <div id="viewerModeBanner" class="hidden bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white px-4 py-2 text-xs font-bold shadow-md z-40 no-print">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-eye"></i>
+                </span>
+                <span>أنت في وضع المراقبة والمتابعة (للقراءة فقط • لا يمكن التعديل أو الإضافة)</span>
+            </div>
+            <button onclick="fetchPublicDataForViewer(false)" id="btnViewerRefresh" class="px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-extrabold flex items-center gap-1.5 transition shrink-0">
+                <i class="fa-solid fa-rotate"></i>
+                <span>تحديث البيانات</span>
+            </button>
+        </div>
+    </div>
 
     <!-- Header Navigation -->
     <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-sm no-print">
@@ -105,11 +118,17 @@
                     </button>
                 </div>
 
-                <!-- GitHub Sync Status Button -->
-                <button onclick="openGitHubModal()" id="gitSyncBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-brand-500 text-slate-700 dark:text-slate-200 text-xs font-semibold transition shadow-xs" title="إعدادات مزامنة GitHub">
+                <!-- Share Viewer Link Button (Hidden in Viewer Mode) -->
+                <button onclick="openShareViewerModal()" id="shareViewerHeaderBtn" class="owner-only flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 text-xs font-bold transition shadow-xs" title="مشاركة رابط للمراقبة بدون تعديل">
+                    <i class="fa-solid fa-eye text-xs"></i>
+                    <span class="hidden sm:inline">مشاركة للمراقبة</span>
+                </button>
+
+                <!-- GitHub Sync Status Button (Hidden in Viewer Mode) -->
+                <button onclick="openGitHubModal()" id="gitSyncBtn" class="owner-only flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-brand-500 text-slate-700 dark:text-slate-200 text-xs font-semibold transition shadow-xs" title="إعدادات مزامنة GitHub">
                     <i class="fa-brands fa-github text-sm"></i>
                     <span id="gitSyncBadge" class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600"></span>
-                    <span class="hidden sm:inline">GitHub</span>
+                    <span class="hidden lg:inline">GitHub</span>
                 </button>
 
                 <!-- Theme Toggle -->
@@ -118,8 +137,8 @@
                     <i class="fa-solid fa-sun hidden dark:inline text-sm"></i>
                 </button>
 
-                <!-- Desktop New Transaction Button -->
-                <button onclick="openModal()" class="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-brand-500/25 active:scale-95 transition">
+                <!-- Desktop New Transaction Button (Hidden in Viewer Mode) -->
+                <button onclick="openModal()" class="owner-only hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-brand-500/25 active:scale-95 transition">
                     <i class="fa-solid fa-plus text-xs"></i>
                     <span>معاملة جديدة</span>
                 </button>
@@ -133,7 +152,7 @@
         <!-- Top Interactive & Vibrant Colored Stat Cards -->
         <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
             
-            <!-- 1. Net Balance Card (Deep Indigo & Violet Glow) -->
+            <!-- 1. Net Balance Card -->
             <div id="cardAll" onclick="setFilterType('all')" class="stat-card col-span-2 lg:col-span-1 bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 text-white p-4 sm:p-5 rounded-2xl shadow-lg shadow-indigo-600/25 relative overflow-hidden flex flex-col justify-between border border-indigo-400/30 active-card" title="انقر لعرض كافة المعاملات">
                 <div class="absolute -right-4 -bottom-4 opacity-15 text-7xl pointer-events-none">
                     <i class="fa-solid fa-scale-balanced"></i>
@@ -149,12 +168,12 @@
                     <h3 id="statNetBalance" class="text-2xl sm:text-3xl font-black tracking-tight mt-1 drop-shadow-sm">0.00</h3>
                 </div>
                 <div class="mt-3 flex items-center justify-between text-[11px] text-indigo-200 border-t border-white/20 pt-2 font-medium">
-                    <span class="flex items-center gap-1"><i class="fa-solid fa-arrow-pointer text-[10px]"></i> (إيداع - سحب)</span>
-                    <span id="statCurrencySublabel" class="font-bold text-white">بالدولار</span>
+                    <span id="statAltNetBalance" class="text-[10px] bg-white/15 px-1.5 py-0.5 rounded-md font-bold text-white">0.00 ج.م</span>
+                    <span id="statCurrencySublabel" class="font-bold text-white">بالدولار ($)</span>
                 </div>
             </div>
 
-            <!-- 2. Total Deposits Card (Emerald & Teal Vibrant Gradient) -->
+            <!-- 2. Total Deposits Card -->
             <div id="cardDeposit" onclick="setFilterType('deposit')" class="stat-card bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-lg shadow-emerald-600/20 relative overflow-hidden flex flex-col justify-between border border-emerald-400/30" title="انقر لتصفية الإيداعات فقط">
                 <div class="absolute -right-2 -bottom-2 opacity-15 text-6xl pointer-events-none">
                     <i class="fa-solid fa-arrow-down-left"></i>
@@ -167,12 +186,12 @@
                 </div>
                 <h4 id="statTotalDeposit" class="text-xl sm:text-2xl font-black mt-2 drop-shadow-sm">0.00</h4>
                 <div class="mt-2 flex items-center justify-between text-[11px] text-emerald-100 border-t border-white/20 pt-2">
-                    <span class="font-medium">أرباح ومدخولات</span>
+                    <span id="statAltDeposit" class="text-[10px] font-bold text-emerald-50">0.00 ج.م</span>
                     <span class="text-[10px] bg-emerald-400/30 px-1.5 py-0.5 rounded-md font-bold">تصفية ↗</span>
                 </div>
             </div>
 
-            <!-- 3. Total Withdrawals Card (Rose & Coral Radiant Gradient) -->
+            <!-- 3. Total Withdrawals Card -->
             <div id="cardWithdraw" onclick="setFilterType('withdraw')" class="stat-card bg-gradient-to-br from-rose-500 via-rose-600 to-red-700 text-white p-4 rounded-2xl shadow-lg shadow-rose-600/20 relative overflow-hidden flex flex-col justify-between border border-rose-400/30" title="انقر لتصفية السحوبات فقط">
                 <div class="absolute -right-2 -bottom-2 opacity-15 text-6xl pointer-events-none">
                     <i class="fa-solid fa-arrow-up-right"></i>
@@ -185,12 +204,12 @@
                 </div>
                 <h4 id="statTotalWithdraw" class="text-xl sm:text-2xl font-black mt-2 drop-shadow-sm">0.00</h4>
                 <div class="mt-2 flex items-center justify-between text-[11px] text-rose-100 border-t border-white/20 pt-2">
-                    <span class="font-medium">مصروفات والتزامات</span>
+                    <span id="statAltWithdraw" class="text-[10px] font-bold text-rose-50">0.00 ج.م</span>
                     <span class="text-[10px] bg-rose-400/30 px-1.5 py-0.5 rounded-md font-bold">تصفية ↗</span>
                 </div>
             </div>
 
-            <!-- 4. Debts Card (Amber & Orange Warm Gold Gradient) -->
+            <!-- 4. Debts Card -->
             <div id="cardDebt" onclick="setFilterType('debt')" class="stat-card bg-gradient-to-br from-amber-500 via-amber-600 to-orange-700 text-white p-4 rounded-2xl shadow-lg shadow-amber-600/20 relative overflow-hidden flex flex-col justify-between border border-amber-400/30" title="انقر لتصفية الديون">
                 <div class="absolute -right-2 -bottom-2 opacity-15 text-6xl pointer-events-none">
                     <i class="fa-solid fa-hand-holding-dollar"></i>
@@ -211,12 +230,13 @@
                         <span id="statDebtOnMe" class="text-xs sm:text-sm font-black text-rose-200">0.00</span>
                     </div>
                 </div>
-                <div class="mt-2 text-left">
-                    <span class="text-[10px] bg-amber-400/30 px-1.5 py-0.5 rounded-md font-bold text-white">تصفية الديون ↗</span>
+                <div class="mt-2 flex items-center justify-between">
+                    <span id="statAltDebtHint" class="text-[10px] font-bold text-amber-100 truncate max-w-[120px]"></span>
+                    <span class="text-[10px] bg-amber-400/30 px-1.5 py-0.5 rounded-md font-bold text-white mr-auto">تصفية ↗</span>
                 </div>
             </div>
 
-            <!-- 5. Trusts Card (Sky & Ocean Blue Gradient) - Now Square on Mobile matching others + Share Button -->
+            <!-- 5. Trusts Card -->
             <div id="cardTrust" onclick="setFilterType('trust')" class="stat-card bg-gradient-to-br from-sky-500 via-sky-600 to-blue-700 text-white p-4 rounded-2xl shadow-lg shadow-sky-600/20 relative overflow-hidden flex flex-col justify-between border border-sky-400/30" title="انقر لتصفية الأمانات">
                 <div class="absolute -right-2 -bottom-2 opacity-15 text-6xl pointer-events-none">
                     <i class="fa-solid fa-vault"></i>
@@ -224,7 +244,7 @@
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-sky-100">الأمانات والودائع</span>
                     <div class="flex items-center gap-1">
-                        <button onclick="openShareTrustModal(event)" class="w-7 h-7 rounded-lg bg-white/25 hover:bg-white/40 backdrop-blur-md flex items-center justify-center text-xs transition shadow-xs text-white" title="مشاركة بطاقة الأمانات مع شخص">
+                        <button onclick="openShareTrustModal(event)" class="owner-only w-7 h-7 rounded-lg bg-white/25 hover:bg-white/40 backdrop-blur-md flex items-center justify-center text-xs transition shadow-xs text-white" title="مشاركة بطاقة الأمانات مع شخص">
                             <i class="fa-solid fa-share-nodes"></i>
                         </button>
                         <div class="w-7 h-7 rounded-lg bg-white/20 backdrop-blur-md flex items-center justify-center text-xs shadow-inner">
@@ -243,10 +263,11 @@
                     </div>
                 </div>
                 <div class="mt-2 flex items-center justify-between">
-                    <button onclick="openShareTrustModal(event)" class="text-[10px] bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded-md font-bold text-white transition flex items-center gap-1">
+                    <button onclick="openShareTrustModal(event)" class="owner-only text-[10px] bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded-md font-bold text-white transition flex items-center gap-1">
                         <i class="fa-solid fa-paper-plane text-[9px]"></i> مشاركة
                     </button>
-                    <span class="text-[10px] bg-sky-400/30 px-1.5 py-0.5 rounded-md font-bold text-white">تصفية ↗</span>
+                    <span id="statAltTrustHint" class="text-[10px] font-bold text-sky-100 truncate max-w-[95px] mx-1"></span>
+                    <span class="text-[10px] bg-sky-400/30 px-1.5 py-0.5 rounded-md font-bold text-white mr-auto">تصفية ↗</span>
                 </div>
             </div>
 
@@ -258,7 +279,10 @@
                 <!-- Search input -->
                 <div class="relative flex-1">
                     <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="searchInput" oninput="renderTransactions()" placeholder="بحث بالوصف، الطرف الآخر، الملاحظات..." class="w-full pr-9 pl-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 dark:text-white">
+                    <input type="text" id="searchInput" oninput="renderTransactions()" placeholder="بحث بالوصف، الطرف الآخر، الملاحظات..." class="w-full pr-9 pl-8 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 dark:text-white">
+                    <button type="button" id="clearSearchBtn" onclick="clearSearchInput()" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 w-5 h-5 rounded-full flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
                 </div>
 
                 <!-- Horizontal Scroll Category Chips on Mobile -->
@@ -295,7 +319,7 @@
                     <span id="transCount" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-semibold">0</span>
                 </div>
                 <div class="flex items-center gap-2 text-xs text-slate-400">
-                    <span>العملات المعتمدة:</span>
+                    <span id="lastSyncIndicator" class="hidden sm:inline text-[11px] text-slate-400"></span>
                     <span class="font-bold text-slate-700 dark:text-slate-200">$ USD / ج.م EGP</span>
                 </div>
             </div>
@@ -310,7 +334,7 @@
                             <th class="py-3 px-4">المحفظة / الحساب</th>
                             <th class="py-3 px-4">التاريخ والاستحقاق</th>
                             <th class="py-3 px-4">المبلغ والحالة</th>
-                            <th class="py-3 px-4 text-center">إجراءات</th>
+                            <th id="actionsTableHeader" class="owner-only py-3 px-4 text-center">إجراءات</th>
                         </tr>
                     </thead>
                     <tbody id="transactionsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 font-normal">
@@ -330,15 +354,15 @@
                     <i class="fa-regular fa-folder-open"></i>
                 </div>
                 <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300">لا توجد معاملات مطابقة</h4>
-                <p class="text-xs text-slate-400 mt-1 max-w-xs">أضف معاملة جديدة بالدولار أو الجنيه لتظهر هنا فوراً.</p>
-                <button onclick="openModal()" class="mt-3 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl shadow-xs transition">
+                <p id="emptyStateSubtitle" class="text-xs text-slate-400 mt-1 max-w-xs">أضف معاملة جديدة بالدولار أو الجنيه لتظهر هنا فوراً.</p>
+                <button onclick="openModal()" class="owner-only mt-3 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl shadow-xs transition">
                     + إضافة معاملة جديدة
                 </button>
             </div>
         </section>
     </main>
 
-    <!-- Mobile Bottom App Bar (Optimized for Mobile Ergonomics) -->
+    <!-- Mobile Bottom App Bar -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 py-2 flex items-center justify-around shadow-lg no-print">
         <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="flex flex-col items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-brand-600 text-[10px] font-semibold">
             <i class="fa-solid fa-chart-pie text-base"></i>
@@ -350,23 +374,93 @@
             <span id="quickCurrencyToggleText">USD / EGP</span>
         </button>
 
-        <!-- Floating Add Action Button -->
-        <button onclick="openModal()" class="-mt-5 w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-500 text-white flex items-center justify-center shadow-lg shadow-brand-500/30 active:scale-95 transition">
+        <!-- Floating Add Action Button (Owner Only) -->
+        <button onclick="openModal()" class="owner-only -mt-5 w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-500 text-white flex items-center justify-center shadow-lg shadow-brand-500/30 active:scale-95 transition">
             <i class="fa-solid fa-plus text-lg"></i>
         </button>
 
-        <button onclick="openGitHubModal()" class="flex flex-col items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-brand-600 text-[10px] font-semibold">
+        <!-- Floating Refresh Button (Viewer Only) -->
+        <button onclick="fetchPublicDataForViewer(false)" class="viewer-only hidden -mt-5 w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-lg shadow-amber-500/30 active:scale-95 transition" title="تحديث البيانات">
+            <i class="fa-solid fa-rotate text-lg"></i>
+        </button>
+
+        <!-- Share Viewer Link (Owner Only) -->
+        <button onclick="openShareViewerModal()" class="owner-only flex flex-col items-center gap-1 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
+            <i class="fa-solid fa-eye text-base"></i>
+            <span>مراقبة</span>
+        </button>
+
+        <!-- GitHub Sync (Owner Only) -->
+        <button onclick="openGitHubModal()" class="owner-only flex flex-col items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-brand-600 text-[10px] font-semibold">
             <i class="fa-brands fa-github text-base"></i>
             <span>GitHub</span>
         </button>
 
-        <button onclick="exportCSV()" class="flex flex-col items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-brand-600 text-[10px] font-semibold">
+        <!-- Export (Viewer Only replacement for GitHub) -->
+        <button onclick="exportCSV()" class="viewer-only hidden flex flex-col items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-brand-600 text-[10px] font-semibold">
             <i class="fa-solid fa-file-arrow-down text-base"></i>
             <span>تصدير</span>
         </button>
     </nav>
 
-    <!-- Transaction Modal (Responsive: Centered on Desktop, Bottom-Sheet on Mobile) -->
+    <!-- Share Read-Only Observer Modal (مشاركة الموقع بالكامل للمشاهدة والمراقبة بدون تعديل) -->
+    <div id="shareViewerModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto no-print">
+        <div class="animate-slide-up sm:modal-animate bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-600 text-white flex items-center justify-center text-lg shadow-md shadow-amber-500/20">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white">مشاركة الموقع للمراقبة (بدون تعديل)</h3>
+                        <p class="text-[11px] text-slate-400">رابط مباشر لمتابعة جميع البيانات المالية للقراءة فقط</p>
+                    </div>
+                </div>
+                <button onclick="closeShareViewerModal()" class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3.5 text-xs">
+                <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-amber-800 dark:text-amber-200 space-y-1">
+                    <div class="font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-shield-halved text-amber-600"></i>
+                        <span>صلاحيات المراقب الآمنة:</span>
+                    </div>
+                    <ul class="list-disc list-inside text-[11px] space-y-0.5 opacity-90">
+                        <li>مشاهدة الإحصائيات والرصيد والديون والأمانات لحظة بلحظة.</li>
+                        <li>إمكانية البحث، التصفية، تبديل العملة (USD/EGP)، والتصدير.</li>
+                        <li><strong>ممنوع تماماً</strong> من الإضافة أو التعديل أو الحذف.</li>
+                        <li>لا يتم مشاركة رمز الدخول (GitHub Token) الخاص بك نهائياً.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">رابط المتابعة والمراقبة (Read-Only Link)</label>
+                    <div class="flex items-center gap-1.5">
+                        <input type="text" id="shareViewerLinkInput" readonly class="flex-1 px-3 py-2.5 bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl text-[11px] text-slate-600 dark:text-slate-300 select-all font-mono">
+                        <button onclick="copyViewerShareLink()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white font-bold transition flex items-center gap-1.5 shrink-0">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>نسخ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-2 grid grid-cols-2 gap-2">
+                <button onclick="sendViewerViaWhatsApp()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span>إرسال عبر واتساب</span>
+                </button>
+                <button onclick="previewViewerMode()" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-up-right-from-square text-xs"></i>
+                    <span>معاينة الرابط</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Modal -->
     <div id="transactionModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto no-print">
         <div class="animate-slide-up sm:modal-animate bg-white dark:bg-slate-900 w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
             <!-- Modal Header -->
@@ -461,7 +555,7 @@
                     </div>
                 </div>
 
-                <!-- 3. Amount & Currency (Restricted strictly to USD & EGP) -->
+                <!-- 3. Amount & Currency -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
                     <div class="sm:col-span-2">
                         <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">المبلغ *</label>
@@ -618,12 +712,12 @@
 
             <div class="flex gap-2">
                 <button onclick="closeSettleModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold">تراجع</button>
-        <button onclick="confirmSettle()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/30">تأكيد التسوية</button>
+                <button onclick="confirmSettle()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/30">تأكيد التسوية</button>
+            </div>
+        </div>
     </div>
-</div>
-</div>
 
-    <!-- Share Trust Modal (مشاركة بطاقة الودائع والأمانات عبر البريد) -->
+    <!-- Share Trust Modal -->
     <div id="shareTrustModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto no-print">
         <div class="animate-slide-up sm:modal-animate bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
@@ -641,7 +735,6 @@
                 </button>
             </div>
 
-            <!-- Email & Share Settings -->
             <div class="space-y-3.5 text-xs">
                 <div>
                     <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">البريد الإلكتروني للشخص (اختياري للإرسال المباشر)</label>
@@ -661,7 +754,6 @@
                     </select>
                 </div>
 
-                <!-- Generated Link Box -->
                 <div>
                     <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">الرابط الخاص للمعاينة (للقراءة فقط)</label>
                     <div class="flex items-center gap-1.5">
@@ -675,7 +767,6 @@
                 </div>
             </div>
 
-            <!-- Quick Action Send Buttons -->
             <div class="pt-2 grid grid-cols-2 gap-2">
                 <button onclick="sendTrustViaEmail()" class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm">
                     <i class="fa-solid fa-paper-plane text-xs"></i>
@@ -708,7 +799,6 @@
             </div>
 
             <div class="p-4 sm:p-6 space-y-4 overflow-y-auto">
-                <!-- Summary Card inside portal -->
                 <div class="grid grid-cols-2 gap-3 bg-sky-50 dark:bg-slate-800 p-4 rounded-2xl border border-sky-100 dark:border-slate-700">
                     <div>
                         <span class="text-xs text-slate-500 dark:text-slate-400 block font-bold">بحوزة الطرف الأول (أمانة محفوظة)</span>
@@ -720,7 +810,6 @@
                     </div>
                 </div>
 
-                <!-- Trust items list -->
                 <div id="portalTrustList" class="space-y-2.5">
                     <!-- Populated by JS -->
                 </div>
@@ -749,6 +838,7 @@
         let activeDisplayCurrency = 'USD'; // 'USD' or 'EGP'
         let currentFilterType = 'all';
         let settleTargetId = null;
+        let isViewerMode = false; // Read-Only Observer Mode flag
 
         // GitHub API Integration State
         let githubConfig = {
@@ -776,34 +866,144 @@
             }).join(''));
         }
 
-        // Initialization
-        window.addEventListener('DOMContentLoaded', () => {
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('transDate').value = today;
+        // ==========================================
+        // Read-Only Observer (Viewer) Mode Engine
+        // ==========================================
+        function checkViewerMode() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('mode') === 'viewer') {
+                isViewerMode = true;
 
-            // Load GitHub config and cached data from localStorage
-            loadGitHubConfig();
-            loadLocalTransactions();
+                const u = params.get('u');
+                const r = params.get('r');
+                const p = params.get('p');
+                if (u) githubConfig.username = u;
+                if (r) githubConfig.repo = r;
+                if (p) githubConfig.path = p;
+                // Strictly clear any token in viewer mode
+                githubConfig.token = '';
 
-            // Set system color mode
-            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                document.documentElement.classList.add('dark');
+                // Show viewer banner and viewer-only buttons, hide owner-only controls
+                const banner = document.getElementById('viewerModeBanner');
+                if (banner) banner.classList.remove('hidden');
+
+                document.querySelectorAll('.owner-only').forEach(el => {
+                    el.classList.add('hidden');
+                });
+                document.querySelectorAll('.viewer-only').forEach(el => {
+                    el.classList.remove('hidden');
+                });
+
+                const emptySubtitle = document.getElementById('emptyStateSubtitle');
+                if (emptySubtitle) {
+                    emptySubtitle.textContent = 'لا توجد معاملات مسجلة في الكشف حالياً.';
+                }
+            }
+        }
+
+        async function fetchPublicDataForViewer(isSilent = false) {
+            const btn = document.getElementById('btnViewerRefresh');
+            if (!isSilent && btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جار التحديث...</span>';
             }
 
-            renderTransactions();
-            updateFormDynamicFields();
+            try {
+                const rawUrl = `https://raw.githubusercontent.com/${githubConfig.username}/${githubConfig.repo}/main/${githubConfig.path}?t=${Date.now()}`;
+                const res = await fetch(rawUrl, { cache: 'no-store' });
 
-            // Auto-fetch data from GitHub repository on initial startup if token exists
-            if (githubConfig.username && githubConfig.repo && githubConfig.token) {
-                pullFromGitHub(true); // Silent initial load
+                if (res.ok) {
+                    const parsed = await res.json();
+                    if (Array.isArray(parsed.transactions)) {
+                        transactions = parsed.transactions;
+                    } else if (Array.isArray(parsed)) {
+                        transactions = parsed;
+                    } else {
+                        transactions = [];
+                    }
+
+                    if (parsed.updatedAt) {
+                        const dateObj = new Date(parsed.updatedAt);
+                        const syncLabel = document.getElementById('lastSyncIndicator');
+                        if (syncLabel) {
+                            syncLabel.textContent = `آخر تحديث: ${dateObj.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}`;
+                        }
+                    }
+
+                    renderTransactions();
+                    if (!isSilent) showToast('تم تحديث البيانات بنجاح');
+                } else {
+                    throw new Error('تعذر جلب البيانات العامة. تأكد أن المستودع عام (Public) وأن هناك معاملات محفوظة.');
+                }
+            } catch (err) {
+                console.error('Viewer fetch error:', err);
+                renderTransactions();
+                if (!isSilent) showToast(err.message || 'تعذر تحديث البيانات', 'warning');
+            } finally {
+                if (!isSilent && btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-rotate"></i> <span>تحديث البيانات</span>';
+                }
+            }
+        }
+
+        function openShareViewerModal() {
+            if (isViewerMode) return;
+            const baseUrl = window.location.origin + window.location.pathname;
+            const params = new URLSearchParams();
+            params.set('mode', 'viewer');
+            params.set('u', githubConfig.username || 'eghaegypt2025');
+            params.set('r', githubConfig.repo || 'personal_finance');
+            if (githubConfig.path && githubConfig.path !== 'finance-data.json') {
+                params.set('p', githubConfig.path);
             }
 
-            // Check if application was opened using a shared Trust link parameter
-            checkSharedTrustUrl();
-        });
+            const viewerUrl = `${baseUrl}?${params.toString()}`;
+            const input = document.getElementById('shareViewerLinkInput');
+            if (input) input.value = viewerUrl;
 
-        // Local Storage Fallback & Cache
+            const modal = document.getElementById('shareViewerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeShareViewerModal() {
+            const modal = document.getElementById('shareViewerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyViewerShareLink() {
+            const input = document.getElementById('shareViewerLinkInput');
+            if (input) {
+                input.select();
+                input.setSelectionRange(0, 99999);
+                try {
+                    document.execCommand('copy');
+                    showToast('تم نسخ رابط المراقبة (للقراءة فقط) بنجاح');
+                } catch (e) {
+                    showToast('يرجى نسخ الرابط يدوياً', 'warning');
+                }
+            }
+        }
+
+        function sendViewerViaWhatsApp() {
+            const input = document.getElementById('shareViewerLinkInput');
+            const link = input ? input.value : '';
+            const text = encodeURIComponent(`مرحباً،\nهذا رابط متابعة ومراقبة السجل المالي (للمشاهدة فقط بدون تعديل):\n${link}`);
+            window.open(`https://wa.me/?text=${text}`, '_blank');
+        }
+
+        function previewViewerMode() {
+            const input = document.getElementById('shareViewerLinkInput');
+            if (input && input.value) {
+                window.open(input.value, '_blank');
+            }
+        }
+
+        // Local Storage Fallback & Cache (Owner Only)
         function saveLocalTransactions() {
+            if (isViewerMode) return;
             try {
                 localStorage.setItem('pf_transactions', JSON.stringify(transactions));
             } catch (e) {
@@ -812,6 +1012,7 @@
         }
 
         function loadLocalTransactions() {
+            if (isViewerMode) return;
             try {
                 const stored = localStorage.getItem('pf_transactions');
                 if (stored) {
@@ -825,56 +1026,99 @@
             }
         }
 
-        // Stats calculation separated cleanly by active currency
+        // Stats calculation for both currencies so nothing is ever hidden
         function updateStats() {
-            let totalDeposit = 0;
-            let totalWithdraw = 0;
-            let debtToMe = 0;
-            let debtOnMe = 0;
-            let trustWithMe = 0;
-            let trustWithOthers = 0;
+            const stats = {
+                USD: { deposit: 0, withdraw: 0, debtToMe: 0, debtOnMe: 0, trustWithMe: 0, trustWithOthers: 0 },
+                EGP: { deposit: 0, withdraw: 0, debtToMe: 0, debtOnMe: 0, trustWithMe: 0, trustWithOthers: 0 }
+            };
 
             transactions.forEach(t => {
-                if (t.currency !== activeDisplayCurrency) return;
-
+                const cur = t.currency === 'EGP' ? 'EGP' : 'USD';
                 const amt = parseFloat(t.amount) || 0;
                 if (t.type === 'deposit') {
-                    totalDeposit += amt;
+                    stats[cur].deposit += amt;
                 } else if (t.type === 'withdraw') {
-                    totalWithdraw += amt;
+                    stats[cur].withdraw += amt;
                 } else if (t.type === 'debt') {
                     if (!t.settled) {
-                        if (t.subDirection === 'to_me') debtToMe += amt;
-                        else if (t.subDirection === 'on_me') debtOnMe += amt;
+                        if (t.subDirection === 'to_me') stats[cur].debtToMe += amt;
+                        else if (t.subDirection === 'on_me') stats[cur].debtOnMe += amt;
                     }
                 } else if (t.type === 'trust') {
                     if (!t.settled) {
-                        if (t.subDirection === 'with_me') trustWithMe += amt;
-                        else if (t.subDirection === 'with_others') trustWithOthers += amt;
+                        if (t.subDirection === 'with_me') stats[cur].trustWithMe += amt;
+                        else if (t.subDirection === 'with_others') stats[cur].trustWithOthers += amt;
                     }
                 }
             });
 
-            const netBalance = totalDeposit - totalWithdraw;
+            const active = stats[activeDisplayCurrency];
+            const altCur = activeDisplayCurrency === 'USD' ? 'EGP' : 'USD';
+            const alt = stats[altCur];
+            const altSym = altCur === 'USD' ? '$' : 'ج.م';
 
-            document.getElementById('statNetBalance').textContent = formatCurrency(netBalance);
-            document.getElementById('statTotalDeposit').textContent = formatCurrency(totalDeposit);
-            document.getElementById('statTotalWithdraw').textContent = formatCurrency(totalWithdraw);
-            document.getElementById('statDebtToMe').textContent = formatCurrency(debtToMe);
-            document.getElementById('statDebtOnMe').textContent = formatCurrency(debtOnMe);
-            document.getElementById('statTrustHeld').textContent = formatCurrency(trustWithMe);
-            document.getElementById('statTrustGiven').textContent = formatCurrency(trustWithOthers);
+            const activeNet = active.deposit - active.withdraw;
+            const altNet = alt.deposit - alt.withdraw;
+
+            document.getElementById('statNetBalance').textContent = formatCurrency(activeNet);
+            document.getElementById('statTotalDeposit').textContent = formatCurrency(active.deposit);
+            document.getElementById('statTotalWithdraw').textContent = formatCurrency(active.withdraw);
+            document.getElementById('statDebtToMe').textContent = formatCurrency(active.debtToMe);
+            document.getElementById('statDebtOnMe').textContent = formatCurrency(active.debtOnMe);
+            document.getElementById('statTrustHeld').textContent = formatCurrency(active.trustWithMe);
+            document.getElementById('statTrustGiven').textContent = formatCurrency(active.trustWithOthers);
+
+            // Secondary currency hints on every card
+            const altNetEl = document.getElementById('statAltNetBalance');
+            if (altNetEl) altNetEl.textContent = `${formatCurrency(altNet)} ${altSym}`;
+
+            const altDepEl = document.getElementById('statAltDeposit');
+            if (altDepEl) altDepEl.textContent = `${formatCurrency(alt.deposit)} ${altSym}`;
+
+            const altWithEl = document.getElementById('statAltWithdraw');
+            if (altWithEl) altWithEl.textContent = `${formatCurrency(alt.withdraw)} ${altSym}`;
+
+            const altDebtHint = document.getElementById('statAltDebtHint');
+            if (altDebtHint) {
+                const totalAltDebt = alt.debtToMe + alt.debtOnMe;
+                altDebtHint.textContent = totalAltDebt > 0 ? `+ ${formatCurrency(totalAltDebt)} ${altSym}` : '';
+            }
+
+            const altTrustHint = document.getElementById('statAltTrustHint');
+            if (altTrustHint) {
+                const totalAltTrust = alt.trustWithMe + alt.trustWithOthers;
+                altTrustHint.textContent = totalAltTrust > 0 ? `+ ${formatCurrency(totalAltTrust)} ${altSym}` : '';
+            }
         }
 
         function formatCurrency(num) {
             return Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
+        function clearSearchInput() {
+            const input = document.getElementById('searchInput');
+            if (input) {
+                input.value = '';
+                const clearBtn = document.getElementById('clearSearchBtn');
+                if (clearBtn) clearBtn.classList.add('hidden');
+                renderTransactions();
+            }
+        }
+
         // Render Transactions List & Table
         function renderTransactions() {
             updateStats();
 
-            const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+            const searchEl = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
+            if (clearBtn) {
+                if (query.length > 0) clearBtn.classList.remove('hidden');
+                else clearBtn.classList.add('hidden');
+            }
+
             const statusFilter = document.getElementById('statusFilter').value;
 
             const filtered = transactions.filter(item => {
@@ -917,6 +1161,24 @@
                 const isDebtOrTrust = (item.type === 'debt' || item.type === 'trust');
                 const currSymbol = item.currency === 'USD' ? '$' : 'ج.م';
 
+                const actionsColumnHtml = isViewerMode ? '' : `
+                    <td class="py-3.5 px-4 whitespace-nowrap text-center">
+                        <div class="flex items-center justify-center gap-1.5">
+                            ${isDebtOrTrust && !item.settled ? `
+                                <button onclick="promptSettle('${item.id}')" title="تسجيل سداد / رد" class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 flex items-center justify-center transition">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </button>
+                            ` : ''}
+                            <button onclick="editTransaction('${item.id}')" title="تعديل" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="deleteTransaction('${item.id}')" title="حذف" class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 flex items-center justify-center transition">
+                                <i class="fa-regular fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+
                 return `
                     <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
                         <td class="py-3.5 px-4 whitespace-nowrap">
@@ -955,21 +1217,7 @@
                             </div>
                             <div class="mt-1">${statusBadge}</div>
                         </td>
-                        <td class="py-3.5 px-4 whitespace-nowrap text-center">
-                            <div class="flex items-center justify-center gap-1.5">
-                                ${isDebtOrTrust && !item.settled ? `
-                                    <button onclick="promptSettle('${item.id}')" title="تسجيل سداد / رد" class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 flex items-center justify-center transition">
-                                        <i class="fa-solid fa-check text-xs"></i>
-                                    </button>
-                                ` : ''}
-                                <button onclick="editTransaction('${item.id}')" title="تعديل" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition">
-                                    <i class="fa-solid fa-pen text-xs"></i>
-                                </button>
-                                <button onclick="deleteTransaction('${item.id}')" title="حذف" class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 flex items-center justify-center transition">
-                                    <i class="fa-regular fa-trash-can text-xs"></i>
-                                </button>
-                            </div>
-                        </td>
+                        ${actionsColumnHtml}
                     </tr>
                 `;
             }).join('');
@@ -980,6 +1228,22 @@
                 const statusBadge = getStatusBadge(item);
                 const isDebtOrTrust = (item.type === 'debt' || item.type === 'trust');
                 const currSymbol = item.currency === 'USD' ? '$' : 'ج.م';
+
+                const mobileActionsHtml = isViewerMode ? '' : `
+                    <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                        ${isDebtOrTrust && !item.settled ? `
+                            <button onclick="promptSettle('${item.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1 shadow-xs">
+                                <i class="fa-solid fa-check text-[10px]"></i> تسوية
+                            </button>
+                        ` : ''}
+                        <button onclick="editTransaction('${item.id}')" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                        <button onclick="deleteTransaction('${item.id}')" class="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-slate-800">
+                            <i class="fa-regular fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                `;
 
                 return `
                     <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 space-y-2.5 shadow-xs">
@@ -1028,19 +1292,7 @@
                             </p>
                         ` : ''}
 
-                        <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
-                            ${isDebtOrTrust && !item.settled ? `
-                                <button onclick="promptSettle('${item.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1 shadow-xs">
-                                    <i class="fa-solid fa-check text-[10px]"></i> تسوية
-                                </button>
-                            ` : ''}
-                            <button onclick="editTransaction('${item.id}')" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
-                                <i class="fa-solid fa-pen text-xs"></i>
-                            </button>
-                            <button onclick="deleteTransaction('${item.id}')" class="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-slate-800">
-                                <i class="fa-regular fa-trash-can text-xs"></i>
-                            </button>
-                        </div>
+                        ${mobileActionsHtml}
                     </div>
                 `;
             }).join('');
@@ -1102,8 +1354,12 @@
             return '•';
         }
 
-        // Modal Controls
+        // Modal Controls (Guarded against Viewer Mode)
         function openModal(editId = null) {
+            if (isViewerMode) {
+                showToast('وضع المراقبة: لا يمكن إضافة أو تعديل المعاملات', 'warning');
+                return;
+            }
             const modal = document.getElementById('transactionModal');
             const form = document.getElementById('transactionForm');
             form.reset();
@@ -1187,14 +1443,15 @@
             }
         }
 
-        // Save Transaction
+        // Save Transaction (Guarded against Viewer Mode)
         function saveTransaction(e) {
             e.preventDefault();
+            if (isViewerMode) return;
 
             const id = document.getElementById('transId').value;
             const type = document.querySelector('input[name="transType"]:checked').value;
             const amount = parseFloat(document.getElementById('transAmount').value);
-            const currency = document.getElementById('transCurrency').value; // 'USD' or 'EGP'
+            const currency = document.getElementById('transCurrency').value;
             const title = document.getElementById('transTitle').value.trim();
             const party = document.getElementById('transParty').value.trim();
             const account = document.getElementById('transAccount').value;
@@ -1258,19 +1515,25 @@
 
             closeModal();
             saveLocalTransactions();
-            renderTransactions();
 
-            // Auto-sync with GitHub if token and repo are already configured
+            if (activeDisplayCurrency !== currency) {
+                setActiveDisplayCurrency(currency);
+            } else {
+                renderTransactions();
+            }
+
             if (githubConfig.token && githubConfig.repo && githubConfig.username) {
-                pushToGitHub(true); // Background sync
+                pushToGitHub(true);
             }
         }
 
         function editTransaction(id) {
+            if (isViewerMode) return;
             openModal(id);
         }
 
         function deleteTransaction(id) {
+            if (isViewerMode) return;
             transactions = transactions.filter(t => t.id !== id);
             saveLocalTransactions();
             renderTransactions();
@@ -1281,8 +1544,9 @@
             }
         }
 
-        // Settlement Modal
+        // Settlement Modal (Guarded against Viewer Mode)
         function promptSettle(id) {
+            if (isViewerMode) return;
             const item = transactions.find(t => t.id === id);
             if (!item) return;
 
@@ -1307,7 +1571,7 @@
         }
 
         function confirmSettle() {
-            if (!settleTargetId) return;
+            if (isViewerMode || !settleTargetId) return;
             const index = transactions.findIndex(t => t.id === settleTargetId);
             if (index !== -1) {
                 transactions[index].settled = true;
@@ -1326,6 +1590,7 @@
         // GitHub API Integration & Sync Engine
         // ==========================================
         function openGitHubModal() {
+            if (isViewerMode) return;
             document.getElementById('ghUsername').value = githubConfig.username || '';
             document.getElementById('ghRepo').value = githubConfig.repo || '';
             document.getElementById('ghPath').value = githubConfig.path || 'finance-data.json';
@@ -1343,6 +1608,7 @@
         }
 
         function saveGitHubConfig() {
+            if (isViewerMode) return;
             githubConfig.username = (document.getElementById('ghUsername').value || '').trim();
             githubConfig.repo = (document.getElementById('ghRepo').value || '').trim();
             githubConfig.path = (document.getElementById('ghPath').value || '').trim() || 'finance-data.json';
@@ -1365,6 +1631,7 @@
         }
 
         function loadGitHubConfig() {
+            if (isViewerMode) return;
             try {
                 const stored = localStorage.getItem('pf_gh_config');
                 if (stored) {
@@ -1391,7 +1658,6 @@
             }
         }
 
-        // Helper to format GitHub Authorization Header
         function getGitHubHeaders() {
             return {
                 'Authorization': `Bearer ${githubConfig.token}`,
@@ -1400,9 +1666,8 @@
             };
         }
 
-        // Push Transactions to GitHub Repository
         async function pushToGitHub(isSilent = false) {
-            // Read latest inputs from modal if open
+            if (isViewerMode) return;
             const uInput = document.getElementById('ghUsername');
             const rInput = document.getElementById('ghRepo');
             const pInput = document.getElementById('ghPath');
@@ -1430,7 +1695,6 @@
             try {
                 const apiUrl = `https://api.github.com/repos/${githubConfig.username}/${githubConfig.repo}/contents/${githubConfig.path}`;
                 
-                // 1. Fetch latest SHA to prevent collision
                 let currentSha = null;
                 const checkRes = await fetch(apiUrl, {
                     headers: getGitHubHeaders(),
@@ -1448,7 +1712,6 @@
                     throw new Error(errJson.message || 'خطأ في جلب بيانات المستودع');
                 }
 
-                // 2. Prepare payload with UTF-8 support
                 const payloadContent = {
                     updatedAt: new Date().toISOString(),
                     transactionsCount: transactions.length,
@@ -1457,7 +1720,6 @@
                 const jsonText = JSON.stringify(payloadContent, null, 2);
                 const base64Content = utf8ToBase64(jsonText);
 
-                // 3. Commit File to GitHub
                 const commitBody = {
                     message: `تحديث المعاملات المالية [${new Date().toLocaleString('en-US')}]`,
                     content: base64Content,
@@ -1494,8 +1756,8 @@
             }
         }
 
-        // Pull Transactions from GitHub Repository
         async function pullFromGitHub(isSilent = false) {
+            if (isViewerMode) return;
             const uInput = document.getElementById('ghUsername');
             const rInput = document.getElementById('ghRepo');
             const pInput = document.getElementById('ghPath');
@@ -1528,7 +1790,6 @@
                     const fileData = await res.json();
                     githubConfig.lastSha = fileData.sha;
 
-                    // Decode with UTF-8 safely
                     const jsonText = base64ToUtf8(fileData.content);
                     const parsed = JSON.parse(jsonText);
 
@@ -1546,7 +1807,6 @@
                     if (!isSilent) showToast('تم استرجاع ومزامنة البيانات من GitHub بنجاح');
                     closeGitHubModal();
                 } else if (res.status === 404) {
-                    // File not created yet in repo
                     if (!isSilent) showToast('الملف غير موجود بعد، احفظ أول معاملة لإنشائه تلقائياً', 'info');
                 } else if (res.status === 401) {
                     throw new Error('الرمز (Token) غير صالح أو تم إبطاله (401)');
@@ -1676,7 +1936,13 @@
         function setFilterType(type) {
             currentFilterType = type;
 
-            // Update toolbar filter buttons
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput && searchInput.value) {
+                searchInput.value = '';
+                const clearBtn = document.getElementById('clearSearchBtn');
+                if (clearBtn) clearBtn.classList.add('hidden');
+            }
+
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 if (btn.dataset.type === type) {
                     btn.className = 'filter-btn shrink-0 px-3 py-1.5 rounded-xl border border-brand-600 bg-brand-600 text-white';
@@ -1685,7 +1951,6 @@
                 }
             });
 
-            // Highlight active stat card
             const cardMap = {
                 all: 'cardAll',
                 deposit: 'cardDeposit',
@@ -1703,6 +1968,13 @@
             if (targetCard) targetCard.classList.add('active-card');
 
             renderTransactions();
+
+            const tableSection = document.getElementById('transactionsTableBody');
+            if (tableSection && window.innerWidth < 768) {
+                const yOffset = -80; 
+                const y = tableSection.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                window.scrollTo({top: y, behavior: 'smooth'});
+            }
         }
 
         function toggleTheme() {
@@ -1714,6 +1986,7 @@
         // ==========================================
         function openShareTrustModal(e) {
             if (e) e.stopPropagation();
+            if (isViewerMode) return;
             generateShareableTrustLink();
             const modal = document.getElementById('shareTrustModal');
             modal.classList.remove('hidden');
@@ -1872,12 +2145,32 @@
             const portal = document.getElementById('sharedTrustViewPortal');
             portal.classList.add('hidden');
             portal.classList.remove('flex');
-            // Clean url param if desired
             if (window.history.pushState) {
                 const cleanUrl = window.location.origin + window.location.pathname;
                 window.history.pushState({path: cleanUrl}, '', cleanUrl);
             }
         }
+
+        // ==========================================
+        // Application Boot & Initialization
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            checkViewerMode();
+
+            if (isViewerMode) {
+                renderTransactions();
+                fetchPublicDataForViewer(true);
+            } else {
+                loadGitHubConfig();
+                loadLocalTransactions();
+                renderTransactions();
+                if (githubConfig.token && githubConfig.repo && githubConfig.username) {
+                    pullFromGitHub(true);
+                }
+            }
+
+            checkSharedTrustUrl();
+        });
     </script>
 </body>
 </html>
