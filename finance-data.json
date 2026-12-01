@@ -1,7 +1,21 @@
 {
-  "updatedAt": "2026-11-29T19:38:15.275Z",
-  "transactionsCount": 10,
+  "updatedAt": "2026-12-01T19:21:30.117Z",
+  "transactionsCount": 11,
   "transactions": [
+    {
+      "id": "tx-1796152889447",
+      "type": "withdraw",
+      "subDirection": null,
+      "amount": 10000,
+      "currency": "EGP",
+      "title": "دفع ايجار شقه 15",
+      "party": "صلاح الشيخ",
+      "account": "أخرى",
+      "date": "2026-12-01",
+      "dueDate": null,
+      "settled": true,
+      "notes": "دفع ايجار الشقه 15 من فلوس التامين و المعاشات 54 الف جنيه"
+    },
     {
       "id": "tx-1795981034841",
       "type": "debt",
