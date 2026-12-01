@@ -279,7 +279,7 @@
                 <!-- Search input -->
                 <div class="relative flex-1">
                     <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input type="text" id="searchInput" oninput="renderTransactions()" placeholder="بحث بالوصف، الطرف الآخر، الملاحظات..." class="w-full pr-9 pl-8 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 dark:text-white">
+                    <input type="search" id="searchInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="handleManualSearchInput()" placeholder="بحث بالوصف، الطرف الآخر، الملاحظات..." class="w-full pr-9 pl-8 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 dark:text-white">
                     <button type="button" id="clearSearchBtn" onclick="clearSearchInput()" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 w-5 h-5 rounded-full flex items-center justify-center text-xs">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
@@ -1051,8 +1051,8 @@
         // Stats calculation for both currencies so nothing is ever hidden
         function updateStats() {
             const stats = {
-                USD: { deposit: 0, withdraw: 0, debtToMe: 0, debtOnMe: 0, trustWithMe: 0, trustWithOthers: 0 },
-                EGP: { deposit: 0, withdraw: 0, debtToMe: 0, debtOnMe: 0, trustWithMe: 0, trustWithOthers: 0 }
+                USD: { deposit: 0, withdraw: 0, debtToMe: 0, debtOnMe: 0, trustWithMe: 0, trustWithOthers: 0, trustDeducted: 0 },
+                EGP: { deposit: 0, withdraw: 0, debtToMe: 0, debtOnMe: 0, trustWithMe: 0, trustWithOthers: 0, trustDeducted: 0 }
             };
 
             transactions.forEach(t => {
@@ -1060,15 +1060,9 @@
                 const amt = parseFloat(t.amount) || 0;
                 if (t.type === 'deposit') {
                     stats[cur].deposit += amt;
-                } else if (t.type === 'withdraw') {
+                } else if (t.type === 'withdraw' || t.type === 'expense') {
                     if (t.account === 'الأمانات والودائع' && t.linkedTrustId) {
-                        stats[cur].trustWithMe = Math.max(0, stats[cur].trustWithMe - amt);
-                    } else {
-                        stats[cur].withdraw += amt;
-                    }
-                } else if (t.type === 'expense') {
-                    if (t.account === 'الأمانات والودائع' && t.linkedTrustId) {
-                        stats[cur].trustWithMe = Math.max(0, stats[cur].trustWithMe - amt);
+                        stats[cur].trustDeducted += amt;
                     } else {
                         stats[cur].withdraw += amt;
                     }
@@ -1084,6 +1078,10 @@
                     }
                 }
             });
+
+            // Apply trust deductions after all trusts have been summed
+            stats.USD.trustWithMe = Math.max(0, stats.USD.trustWithMe - stats.USD.trustDeducted);
+            stats.EGP.trustWithMe = Math.max(0, stats.EGP.trustWithMe - stats.EGP.trustDeducted);
 
             const active = stats[activeDisplayCurrency];
             const altCur = activeDisplayCurrency === 'USD' ? 'EGP' : 'USD';
@@ -1132,10 +1130,30 @@
             const input = document.getElementById('searchInput');
             if (input) {
                 input.value = '';
+                input.dataset.userTyped = 'false';
                 const clearBtn = document.getElementById('clearSearchBtn');
                 if (clearBtn) clearBtn.classList.add('hidden');
                 renderTransactions();
             }
+        }
+
+        function handleManualSearchInput() {
+            const input = document.getElementById('searchInput');
+            if (input) {
+                input.dataset.userTyped = input.value.length > 0 ? 'true' : 'false';
+            }
+            renderTransactions();
+        }
+
+        function sanitizeSearchInput() {
+            const input = document.getElementById('searchInput');
+            if (!input) return '';
+            // Reject browser autofilled values that were not typed manually by the user
+            if (input.dataset.userTyped !== 'true' && input.value.trim() !== '') {
+                input.value = '';
+                return '';
+            }
+            return input.value.trim().toLowerCase();
         }
 
         function getLinkedTrustLabel(linkedTrustId) {
@@ -1149,9 +1167,8 @@
         function renderTransactions() {
             updateStats();
 
-            const searchEl = document.getElementById('searchInput');
             const clearBtn = document.getElementById('clearSearchBtn');
-            const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+            const query = sanitizeSearchInput();
 
             if (clearBtn) {
                 if (query.length > 0) clearBtn.classList.remove('hidden');
@@ -2016,6 +2033,7 @@
         // ==========================================
         function setActiveDisplayCurrency(currency) {
             activeDisplayCurrency = currency;
+            clearSearchInput();
             const btnUSD = document.getElementById('btnCurrencyUSD');
             const btnEGP = document.getElementById('btnCurrencyEGP');
             const activePill = document.getElementById('activeCurrencyPill');
@@ -2043,8 +2061,9 @@
             currentFilterType = type;
 
             const searchInput = document.getElementById('searchInput');
-            if (searchInput && searchInput.value) {
+            if (searchInput) {
                 searchInput.value = '';
+                searchInput.dataset.userTyped = 'false';
                 const clearBtn = document.getElementById('clearSearchBtn');
                 if (clearBtn) clearBtn.classList.add('hidden');
             }
@@ -2261,6 +2280,18 @@
         // Application Boot & Initialization
         // ==========================================
         document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.value = '';
+                searchInput.dataset.userTyped = 'false';
+                setTimeout(() => {
+                    if (searchInput.dataset.userTyped !== 'true') {
+                        searchInput.value = '';
+                        renderTransactions();
+                    }
+                }, 150);
+            }
+
             checkViewerMode();
 
             if (isViewerMode) {
