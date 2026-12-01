@@ -1,7 +1,22 @@
 {
-  "updatedAt": "2026-12-01T20:15:54.905Z",
-  "transactionsCount": 12,
+  "updatedAt": "2026-12-01T20:17:01.608Z",
+  "transactionsCount": 13,
   "transactions": [
+    {
+      "id": "tx-1796156220833",
+      "type": "expense",
+      "subDirection": null,
+      "amount": 10000,
+      "currency": "EGP",
+      "title": "ايجار شهر 11",
+      "party": "صلاح الشيخ",
+      "account": "الأمانات والودائع",
+      "linkedTrustId": "tx-1796156154172",
+      "date": "2026-11-01",
+      "dueDate": null,
+      "settled": true,
+      "notes": "دفع ايجار شهر 11 شقه 15"
+    },
     {
       "id": "tx-1796156154172",
       "type": "trust",
