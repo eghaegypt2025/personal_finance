@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T20:17:01.608Z",
+  "updatedAt": "2026-12-01T20:17:44.551Z",
   "transactionsCount": 13,
   "transactions": [
     {
@@ -38,7 +38,7 @@
       "subDirection": null,
       "amount": 10000,
       "currency": "EGP",
-      "title": "دفع ايجار شقه 15",
+      "title": "ايجار شهر 12",
       "party": "صلاح الشيخ",
       "account": "الأمانات والودائع",
       "linkedTrustId": "tx-1795979767833",
