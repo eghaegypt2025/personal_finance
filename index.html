@@ -102,7 +102,7 @@
                 </div>
                 <div>
                     <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-none">دفتر المعاملات الذكي</h1>
-                    <span class="text-[11px] text-slate-400 font-medium">سحب • إيداع • ديون • أمانات</span>
+                    <span class="text-[11px] text-slate-400 font-medium">سحب • إيداع • مصاريف • ديون • أمانات</span>
                 </div>
             </div>
 
@@ -191,13 +191,13 @@
                 </div>
             </div>
 
-            <!-- 3. Total Withdrawals Card -->
+            <!-- 3. Total Withdrawals & Expenses Card -->
             <div id="cardWithdraw" onclick="setFilterType('withdraw')" class="stat-card bg-gradient-to-br from-rose-500 via-rose-600 to-red-700 text-white p-4 rounded-2xl shadow-lg shadow-rose-600/20 relative overflow-hidden flex flex-col justify-between border border-rose-400/30" title="انقر لتصفية السحوبات فقط">
                 <div class="absolute -right-2 -bottom-2 opacity-15 text-6xl pointer-events-none">
                     <i class="fa-solid fa-arrow-up-right"></i>
                 </div>
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-rose-100">إجمالي السحوبات</span>
+                    <span class="text-xs font-bold text-rose-100">السحوبات والمصاريف</span>
                     <div class="w-8 h-8 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-sm shadow-inner">
                         <i class="fa-solid fa-arrow-up-right"></i>
                     </div>
@@ -290,6 +290,7 @@
                     <button onclick="setFilterType('all')" class="filter-btn shrink-0 px-3 py-1.5 rounded-xl border border-brand-600 bg-brand-600 text-white" data-type="all">الكل</button>
                     <button onclick="setFilterType('deposit')" class="filter-btn shrink-0 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300" data-type="deposit">إيداعات</button>
                     <button onclick="setFilterType('withdraw')" class="filter-btn shrink-0 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300" data-type="withdraw">سحوبات</button>
+                    <button onclick="setFilterType('expense')" class="filter-btn shrink-0 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300" data-type="expense">مصاريف</button>
                     <button onclick="setFilterType('debt')" class="filter-btn shrink-0 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300" data-type="debt">الديون</button>
                     <button onclick="setFilterType('trust')" class="filter-btn shrink-0 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300" data-type="trust">الأمانات</button>
                 </div>
@@ -486,12 +487,12 @@
                 <!-- 1. Transaction Type Selector -->
                 <div>
                     <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">نوع المعاملة المالية *</label>
-                    <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
+                    <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
                         <label class="cursor-pointer">
                             <input type="radio" name="transType" value="deposit" class="peer hidden" checked onchange="updateFormDynamicFields()">
                             <div class="p-2 sm:p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-center peer-checked:border-emerald-500 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-950/40 peer-checked:text-emerald-600 transition">
                                 <i class="fa-solid fa-circle-down block text-sm sm:text-base mb-1"></i>
-                                <span class="text-[11px] font-bold block">إيداع</span>
+                                <span class="text-[10px] sm:text-[11px] font-bold block">إيداع</span>
                             </div>
                         </label>
 
@@ -499,7 +500,15 @@
                             <input type="radio" name="transType" value="withdraw" class="peer hidden" onchange="updateFormDynamicFields()">
                             <div class="p-2 sm:p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-center peer-checked:border-rose-500 peer-checked:bg-rose-50 dark:peer-checked:bg-rose-950/40 peer-checked:text-rose-600 transition">
                                 <i class="fa-solid fa-circle-up block text-sm sm:text-base mb-1"></i>
-                                <span class="text-[11px] font-bold block">سحب</span>
+                                <span class="text-[10px] sm:text-[11px] font-bold block">سحب</span>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer">
+                            <input type="radio" name="transType" value="expense" class="peer hidden" onchange="updateFormDynamicFields()">
+                            <div class="p-2 sm:p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-center peer-checked:border-purple-500 peer-checked:bg-purple-50 dark:peer-checked:bg-purple-950/40 peer-checked:text-purple-600 transition">
+                                <i class="fa-solid fa-receipt block text-sm sm:text-base mb-1"></i>
+                                <span class="text-[10px] sm:text-[11px] font-bold block">مصاريف</span>
                             </div>
                         </label>
 
@@ -507,7 +516,7 @@
                             <input type="radio" name="transType" value="debt" class="peer hidden" onchange="updateFormDynamicFields()">
                             <div class="p-2 sm:p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-center peer-checked:border-amber-500 peer-checked:bg-amber-50 dark:peer-checked:bg-amber-950/40 peer-checked:text-amber-600 transition">
                                 <i class="fa-solid fa-handshake block text-sm sm:text-base mb-1"></i>
-                                <span class="text-[11px] font-bold block">دَين</span>
+                                <span class="text-[10px] sm:text-[11px] font-bold block">دَين</span>
                             </div>
                         </label>
 
@@ -515,7 +524,7 @@
                             <input type="radio" name="transType" value="trust" class="peer hidden" onchange="updateFormDynamicFields()">
                             <div class="p-2 sm:p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-center peer-checked:border-sky-500 peer-checked:bg-sky-50 dark:peer-checked:bg-sky-950/40 peer-checked:text-sky-600 transition">
                                 <i class="fa-solid fa-box-archive block text-sm sm:text-base mb-1"></i>
-                                <span class="text-[11px] font-bold block">أمانة</span>
+                                <span class="text-[10px] sm:text-[11px] font-bold block">أمانة</span>
                             </div>
                         </label>
                     </div>
@@ -586,9 +595,10 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">المحفظة / الحساب *</label>
-                        <select id="transAccount" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 dark:text-white">
+                        <select id="transAccount" onchange="handleAccountChange()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 dark:text-white">
                             <option value="كاش (نقدي)">💵 كاش (نقدي)</option>
                             <option value="الحساب البنكي">🏦 الحساب البنكي</option>
+                            <option value="الأمانات والودائع">🔐 الأمانات والودائع</option>
                             <option value="محفظة فودافون / InstaPay">📱 محفظة إلكترونية / إنستاباي</option>
                             <option value="حساب PayPal / Payoneer">🌐 محفظة دولية (PayPal/Payoneer)</option>
                             <option value="بطاقة ائتمان">💳 بطاقة ائتمان</option>
@@ -605,6 +615,18 @@
                         <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">تاريخ الاستحقاق/الرد</label>
                         <input type="date" id="transDueDate" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 dark:text-white">
                     </div>
+                </div>
+
+                <!-- 5.5 Linked Trust Selector (Visible when Account is 'الأمانات والودائع') -->
+                <div id="linkedTrustWrapper" class="hidden p-3 bg-sky-50/80 dark:bg-sky-950/30 rounded-2xl border border-sky-200 dark:border-sky-800/60 space-y-1.5">
+                    <label class="block text-xs font-bold text-sky-800 dark:text-sky-300">
+                        <i class="fa-solid fa-vault ml-1"></i>
+                        اختر الأمانة التي تم السحب/الصرف منها (بطلب من صاحبها) *
+                    </label>
+                    <select id="transLinkedTrust" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-sky-300 dark:border-sky-700 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-sky-500 dark:text-white">
+                        <option value="">-- اختر الأمانة --</option>
+                    </select>
+                    <span class="text-[10px] text-sky-600 dark:text-sky-400 block">سيتم خصم هذا المصروف تلقائياً من رصيد الأمانة المختارة.</span>
                 </div>
 
                 <!-- 6. Status Toggle -->
@@ -1039,7 +1061,17 @@
                 if (t.type === 'deposit') {
                     stats[cur].deposit += amt;
                 } else if (t.type === 'withdraw') {
-                    stats[cur].withdraw += amt;
+                    if (t.account === 'الأمانات والودائع' && t.linkedTrustId) {
+                        stats[cur].trustWithMe = Math.max(0, stats[cur].trustWithMe - amt);
+                    } else {
+                        stats[cur].withdraw += amt;
+                    }
+                } else if (t.type === 'expense') {
+                    if (t.account === 'الأمانات والودائع' && t.linkedTrustId) {
+                        stats[cur].trustWithMe = Math.max(0, stats[cur].trustWithMe - amt);
+                    } else {
+                        stats[cur].withdraw += amt;
+                    }
                 } else if (t.type === 'debt') {
                     if (!t.settled) {
                         if (t.subDirection === 'to_me') stats[cur].debtToMe += amt;
@@ -1106,6 +1138,13 @@
             }
         }
 
+        function getLinkedTrustLabel(linkedTrustId) {
+            if (!linkedTrustId) return '';
+            const trust = transactions.find(t => t.id === linkedTrustId);
+            if (!trust) return 'أمانة محذوفة';
+            return `${trust.title}${trust.party ? ` (${trust.party})` : ''}`;
+        }
+
         // Render Transactions List & Table
         function renderTransactions() {
             updateStats();
@@ -1132,7 +1171,8 @@
                     const matchNotes = (item.notes || '').toLowerCase().includes(query);
                     const matchAccount = (item.account || '').toLowerCase().includes(query);
                     const matchCurrency = (item.currency || '').toLowerCase().includes(query);
-                    return matchTitle || matchParty || matchNotes || matchAccount || matchCurrency;
+                    const matchTrust = getLinkedTrustLabel(item.linkedTrustId).toLowerCase().includes(query);
+                    return matchTitle || matchParty || matchNotes || matchAccount || matchCurrency || matchTrust;
                 }
                 return true;
             });
@@ -1160,6 +1200,7 @@
                 const statusBadge = getStatusBadge(item);
                 const isDebtOrTrust = (item.type === 'debt' || item.type === 'trust');
                 const currSymbol = item.currency === 'USD' ? '$' : 'ج.م';
+                const linkedTrustName = item.linkedTrustId ? getLinkedTrustLabel(item.linkedTrustId) : '';
 
                 const actionsColumnHtml = isViewerMode ? '' : `
                     <td class="py-3.5 px-4 whitespace-nowrap text-center">
@@ -1197,6 +1238,7 @@
                                 <i class="fa-regular fa-user ml-1 text-slate-400"></i>
                                 ${item.party ? escapeHtml(item.party) : '<span class="text-slate-400 font-normal">غير محدد</span>'}
                             </div>
+                            ${linkedTrustName ? `<div class="text-[11px] text-sky-600 dark:text-sky-400 font-bold mt-0.5"><i class="fa-solid fa-vault ml-1"></i> من أمانة: ${escapeHtml(linkedTrustName)}</div>` : ''}
                             ${item.notes ? `<p class="text-[11px] text-slate-400 mt-0.5 truncate max-w-xs" title="${escapeHtml(item.notes)}">${escapeHtml(item.notes)}</p>` : ''}
                         </td>
                         <td class="py-3.5 px-4 whitespace-nowrap text-xs text-slate-600 dark:text-slate-300 font-medium">
@@ -1228,6 +1270,7 @@
                 const statusBadge = getStatusBadge(item);
                 const isDebtOrTrust = (item.type === 'debt' || item.type === 'trust');
                 const currSymbol = item.currency === 'USD' ? '$' : 'ج.م';
+                const linkedTrustName = item.linkedTrustId ? getLinkedTrustLabel(item.linkedTrustId) : '';
 
                 const mobileActionsHtml = isViewerMode ? '' : `
                     <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
@@ -1279,6 +1322,13 @@
                             ` : ''}
                         </div>
 
+                        ${linkedTrustName ? `
+                            <div class="text-[11px] text-sky-700 dark:text-sky-300 font-bold bg-sky-50 dark:bg-sky-950/40 px-2.5 py-1 rounded-xl flex items-center gap-1.5">
+                                <i class="fa-solid fa-vault"></i>
+                                <span>مسحوب من أمانة: ${escapeHtml(linkedTrustName)}</span>
+                            </div>
+                        ` : ''}
+
                         ${item.dueDate ? `
                             <div class="text-[11px] text-amber-600 dark:text-amber-400 font-bold bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1 rounded-xl flex items-center justify-between">
                                 <span><i class="fa-regular fa-clock ml-1"></i> تاريخ الاستحقاق:</span>
@@ -1306,6 +1356,9 @@
             if (item.type === 'withdraw') {
                 return '<div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 text-xs sm:text-sm"><i class="fa-solid fa-arrow-up"></i></div>';
             }
+            if (item.type === 'expense') {
+                return '<div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 text-xs sm:text-sm"><i class="fa-solid fa-receipt"></i></div>';
+            }
             if (item.type === 'debt') {
                 return '<div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 text-xs sm:text-sm"><i class="fa-solid fa-hand-holding-dollar"></i></div>';
             }
@@ -1315,6 +1368,7 @@
         function getTypeBadge(item) {
             if (item.type === 'deposit') return '<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold text-[10px]">إيداع</span>';
             if (item.type === 'withdraw') return '<span class="px-2 py-0.5 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-bold text-[10px]">سحب</span>';
+            if (item.type === 'expense') return '<span class="px-2 py-0.5 rounded-lg bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold text-[10px]">مصاريف</span>';
             if (item.type === 'debt') {
                 return item.subDirection === 'to_me' 
                     ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold text-[10px]">دين لي</span>'
@@ -1329,7 +1383,7 @@
         }
 
         function getStatusBadge(item) {
-            if (item.type === 'deposit' || item.type === 'withdraw') {
+            if (item.type === 'deposit' || item.type === 'withdraw' || item.type === 'expense') {
                 return '<span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold"><i class="fa-solid fa-circle-check text-[9px]"></i> مكتمل</span>';
             }
             if (item.settled) {
@@ -1341,6 +1395,7 @@
         function getAmountColor(item) {
             if (item.type === 'deposit') return 'text-emerald-600 dark:text-emerald-400';
             if (item.type === 'withdraw') return 'text-rose-600 dark:text-rose-400';
+            if (item.type === 'expense') return 'text-purple-600 dark:text-purple-400';
             if (item.type === 'debt') {
                 return item.subDirection === 'to_me' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
             }
@@ -1349,9 +1404,36 @@
 
         function getAmountPrefix(item) {
             if (item.type === 'deposit') return '+';
-            if (item.type === 'withdraw') return '-';
+            if (item.type === 'withdraw' || item.type === 'expense') return '-';
             if (item.type === 'debt') return item.subDirection === 'to_me' ? '+ (له)' : '- (عليه)';
             return '•';
+        }
+
+        // Populate & Toggle Linked Trust Selector
+        function populateTrustDropdown(selectedId = '') {
+            const select = document.getElementById('transLinkedTrust');
+            if (!select) return;
+            const activeTrusts = transactions.filter(t => t.type === 'trust' && !t.settled);
+            let optionsHtml = '<option value="">-- اختر الأمانة --</option>';
+            activeTrusts.forEach(t => {
+                const sym = t.currency === 'USD' ? '$' : 'ج.م';
+                const label = `${escapeHtml(t.title)}${t.party ? ` - ${escapeHtml(t.party)}` : ''} (${formatCurrency(t.amount)} ${sym})`;
+                optionsHtml += `<option value="${t.id}" ${t.id === selectedId ? 'selected' : ''}>${label}</option>`;
+            });
+            select.innerHTML = optionsHtml;
+        }
+
+        function handleAccountChange() {
+            const account = document.getElementById('transAccount').value;
+            const wrapper = document.getElementById('linkedTrustWrapper');
+            const select = document.getElementById('transLinkedTrust');
+            if (account === 'الأمانات والودائع') {
+                populateTrustDropdown(select.value);
+                wrapper.classList.remove('hidden');
+            } else {
+                wrapper.classList.add('hidden');
+                select.value = '';
+            }
         }
 
         // Modal Controls (Guarded against Viewer Mode)
@@ -1391,6 +1473,12 @@
                 document.getElementById('transDueDate').value = item.dueDate || '';
                 document.getElementById('transSettled').checked = !!item.settled;
                 document.getElementById('transNotes').value = item.notes || '';
+
+                handleAccountChange();
+                if (item.linkedTrustId) {
+                    populateTrustDropdown(item.linkedTrustId);
+                    document.getElementById('transLinkedTrust').value = item.linkedTrustId;
+                }
             } else {
                 document.getElementById('transId').value = '';
                 document.getElementById('modalTitle').textContent = 'إضافة معاملة جديدة';
@@ -1398,6 +1486,7 @@
                 document.getElementById('transCurrency').value = activeDisplayCurrency;
                 document.getElementById('transDate').value = new Date().toISOString().split('T')[0];
                 updateFormDynamicFields();
+                handleAccountChange();
             }
 
             modal.classList.remove('hidden');
@@ -1439,7 +1528,13 @@
             } else {
                 subContainer.classList.add('hidden');
                 statusToggleWrapper.classList.add('hidden');
-                partyLabel.textContent = selectedType === 'deposit' ? 'المودع / المصدر' : 'المستفيد / المتجر';
+                if (selectedType === 'deposit') {
+                    partyLabel.textContent = 'المودع / المصدر';
+                } else if (selectedType === 'expense') {
+                    partyLabel.textContent = 'الجهة المستفيدة / صاحب الطلب';
+                } else {
+                    partyLabel.textContent = 'المستفيد / المتجر';
+                }
             }
         }
 
@@ -1455,9 +1550,15 @@
             const title = document.getElementById('transTitle').value.trim();
             const party = document.getElementById('transParty').value.trim();
             const account = document.getElementById('transAccount').value;
+            const linkedTrustId = account === 'الأمانات والودائع' ? (document.getElementById('transLinkedTrust').value || null) : null;
             const date = document.getElementById('transDate').value;
             const dueDate = document.getElementById('transDueDate').value || null;
             const notes = document.getElementById('transNotes').value.trim();
+
+            if (account === 'الأمانات والودائع' && !linkedTrustId) {
+                showToast('يرجى اختيار الأمانة التي تم السحب/الصرف منها', 'warning');
+                return;
+            }
 
             let subDirection = null;
             let settled = true;
@@ -1487,6 +1588,7 @@
                         title,
                         party,
                         account,
+                        linkedTrustId,
                         date,
                         dueDate,
                         settled,
@@ -1504,6 +1606,7 @@
                     title,
                     party,
                     account,
+                    linkedTrustId,
                     date,
                     dueDate,
                     settled,
@@ -1833,16 +1936,18 @@
             }
 
             let csv = '\uFEFF';
-            csv += 'النوع,الوصف,الطرف المعني,المبلغ,العملة,الحساب,التاريخ,تاريخ الاستحقاق,الحالة,الملاحظات\n';
+            csv += 'النوع,الوصف,الطرف المعني,المبلغ,العملة,الحساب,الأمانة المرتبطة,التاريخ,تاريخ الاستحقاق,الحالة,الملاحظات\n';
 
             transactions.forEach(t => {
                 let typeName = t.type;
                 if (t.type === 'deposit') typeName = 'إيداع';
                 else if (t.type === 'withdraw') typeName = 'سحب';
+                else if (t.type === 'expense') typeName = 'مصاريف';
                 else if (t.type === 'debt') typeName = t.subDirection === 'to_me' ? 'دين لي' : 'دين علي';
                 else if (t.type === 'trust') typeName = t.subDirection === 'with_me' ? 'أمانة عندي' : 'أمانة لي عند غيري';
 
                 const status = t.settled ? 'مسدد/مسترد' : 'معلق';
+                const linkedTrust = t.linkedTrustId ? getLinkedTrustLabel(t.linkedTrustId) : '-';
                 const row = [
                     `"${typeName}"`,
                     `"${(t.title || '').replace(/"/g, '""')}"`,
@@ -1850,6 +1955,7 @@
                     t.amount,
                     `"${t.currency}"`,
                     `"${t.account}"`,
+                    `"${linkedTrust.replace(/"/g, '""')}"`,
                     `"${t.date}"`,
                     `"${t.dueDate || '-'}"`,
                     `"${status}"`,
