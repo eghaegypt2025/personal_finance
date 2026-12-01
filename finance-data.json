@@ -1,7 +1,22 @@
 {
-  "updatedAt": "2026-12-01T19:21:30.117Z",
-  "transactionsCount": 11,
+  "updatedAt": "2026-12-01T19:40:28.276Z",
+  "transactionsCount": 12,
   "transactions": [
+    {
+      "id": "tx-1796154027586",
+      "type": "expense",
+      "subDirection": null,
+      "amount": 10000,
+      "currency": "EGP",
+      "title": "دفع ايجار شقه 15",
+      "party": "صلاح الشيخ",
+      "account": "الأمانات والودائع",
+      "linkedTrustId": "tx-1795979767833",
+      "date": "2026-12-01",
+      "dueDate": null,
+      "settled": true,
+      "notes": "تم تحويل الايجار من حساب ال25 الف الموجود في حسابي والمرسل من عمر"
+    },
     {
       "id": "tx-1796152889447",
       "type": "withdraw",
