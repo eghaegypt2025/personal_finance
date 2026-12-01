@@ -1,7 +1,22 @@
 {
-  "updatedAt": "2026-12-01T19:41:55.057Z",
-  "transactionsCount": 11,
+  "updatedAt": "2026-12-01T20:15:54.905Z",
+  "transactionsCount": 12,
   "transactions": [
+    {
+      "id": "tx-1796156154172",
+      "type": "trust",
+      "subDirection": "with_me",
+      "amount": 45000,
+      "currency": "EGP",
+      "title": "راتب التامين و المعاشات",
+      "party": "الوالده",
+      "account": "محفظة فودافون / InstaPay",
+      "linkedTrustId": null,
+      "date": "2026-11-05",
+      "dueDate": null,
+      "settled": false,
+      "notes": "تحويل 2630 شيكل من حساب بنك الاسلامي العربي الى حسابي انستا 45000 ج"
+    },
     {
       "id": "tx-1796154027586",
       "type": "expense",
