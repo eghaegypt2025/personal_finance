@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T08:58:41.726Z",
+  "updatedAt": "2026-12-05T08:59:25.095Z",
   "transactionsCount": 14,
   "transactions": [
     {
@@ -192,7 +192,7 @@
       "id": "tx-1794341023446",
       "type": "trust",
       "subDirection": "with_me",
-      "amount": 1000,
+      "amount": 800,
       "currency": "USD",
       "title": "فلوس عبود في بنك فلسطين",
       "party": "عبدالرحمن عنان",
@@ -200,7 +200,8 @@
       "date": "2026-11-09",
       "dueDate": null,
       "settled": false,
-      "notes": "تحويل من حساب محمد عنان الى حسابي وذلك عهده عندي لعبدالرحمن"
+      "notes": "تحويل من حساب محمد عنان الى حسابي وذلك عهده عندي لعبدالرحمن",
+      "linkedTrustId": null
     }
   ]
 }
