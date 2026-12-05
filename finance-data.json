@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T08:59:25.095Z",
+  "updatedAt": "2026-12-05T09:00:19.407Z",
   "transactionsCount": 14,
   "transactions": [
     {
@@ -108,7 +108,7 @@
       "id": "tx-1795979767833",
       "type": "trust",
       "subDirection": "with_me",
-      "amount": 25000,
+      "amount": 5000,
       "currency": "EGP",
       "title": "تحويل مالي",
       "party": "عمر الاغا",
@@ -116,7 +116,8 @@
       "date": "2026-11-18",
       "dueDate": null,
       "settled": false,
-      "notes": "تحويل انستابي"
+      "notes": "تحويل انستابي",
+      "linkedTrustId": null
     },
     {
       "id": "tx-1794497279692",
