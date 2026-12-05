@@ -1,7 +1,22 @@
 {
-  "updatedAt": "2026-12-01T20:21:34.293Z",
-  "transactionsCount": 13,
+  "updatedAt": "2026-12-05T08:58:41.726Z",
+  "transactionsCount": 14,
   "transactions": [
+    {
+      "id": "tx-1796461120704",
+      "type": "expense",
+      "subDirection": null,
+      "amount": 200,
+      "currency": "USD",
+      "title": "تحويل من حساب البنكي انستا",
+      "party": "عبدالرحمن عنان",
+      "account": "الأمانات والودائع",
+      "linkedTrustId": "tx-1794341023446",
+      "date": "2026-12-03",
+      "dueDate": null,
+      "settled": true,
+      "notes": "تحويل ٢٠٠ دولار من حساب عبود"
+    },
     {
       "id": "tx-1796156220833",
       "type": "expense",
