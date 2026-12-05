@@ -1,7 +1,22 @@
 {
-  "updatedAt": "2026-12-05T09:00:19.407Z",
-  "transactionsCount": 14,
+  "updatedAt": "2026-12-05T09:01:53.133Z",
+  "transactionsCount": 15,
   "transactions": [
+    {
+      "id": "tx-1796461312331",
+      "type": "expense",
+      "subDirection": null,
+      "amount": 10000,
+      "currency": "EGP",
+      "title": "سحب من حسابي",
+      "party": "الوالده",
+      "account": "الأمانات والودائع",
+      "linkedTrustId": "tx-1795979767833",
+      "date": "2026-12-03",
+      "dueDate": null,
+      "settled": true,
+      "notes": "سحب نقدي من حساب الاموال المرسله من عمر"
+    },
     {
       "id": "tx-1796461120704",
       "type": "expense",
