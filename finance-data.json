@@ -1,7 +1,22 @@
 {
-  "updatedAt": "2026-12-05T09:06:33.445Z",
-  "transactionsCount": 15,
+  "updatedAt": "2026-12-08T03:35:49.549Z",
+  "transactionsCount": 16,
   "transactions": [
+    {
+      "id": "tx-1796700915994",
+      "type": "expense",
+      "subDirection": null,
+      "amount": 300,
+      "currency": "USD",
+      "title": "تحويل من حساب بنك فلسطين",
+      "party": "تسلام سذيك",
+      "account": "الأمانات والودائع",
+      "linkedTrustId": "tx-1794341023446",
+      "date": "2026-12-06",
+      "dueDate": null,
+      "settled": true,
+      "notes": "تحويل من بنك فلسطين الى حساب اخر من  فلوس عبود"
+    },
     {
       "id": "tx-1796461312331",
       "type": "expense",
